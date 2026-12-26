@@ -5,7 +5,7 @@
 <header><h1>مدیریت اشتراک</h1><strong dir=ltr>LINK 8</strong></header>
 <section id=summary><div><small>شبکهٔ انتخابی</small><b id=net>—</b></div><div><small>منابع دارای داده</small><b id=sources>—</b></div><div><small>گزارش موفق</small><b id=good>—</b></div><div><small>آخرین دریافت</small><b id=last>—</b></div></section>
 <section><select id=isp aria-label="اپراتور"><option value=auto>پیش‌فرض</option><option value=mci>همراه اول</option><option value=irancell>ایرانسل</option><option value=rightel>رایتل</option><option value=tci>مخابرات</option><option value=shatel>شاتل</option><option value=other>سایر شبکه‌ها</option></select><button id=refresh>تازه‌سازی</button><small class=grow>نتایج فقط در همین مرورگر ذخیره می‌شوند. نتایج روی لینک عمومی اثر ندارند.</small></section>
-<section><div class=grow><b>اشتراک عمومی</b><small>۸ کانفیگ در هر لینک · به‌روزرسانی ساعتی</small></div><select id=group aria-label="گروه اشتراک"></select><button id=link class=main>کپی لینک اشتراک</button><button id=show>QR اشتراک</button></section><div id=msg role=status>در حال دریافت فهرست…</div><textarea hidden id=area readonly dir=ltr></textarea>
+<section><div class=grow><b>اشتراک عمومی</b><small>۱۶ کانفیگ در یک لینک · به‌روزرسانی ساعتی</small></div><button id=link class=main>کپی لینک اشتراک</button><button id=show>QR اشتراک</button></section><div id=msg role=status>در حال دریافت فهرست…</div><textarea hidden id=area readonly dir=ltr></textarea>
 <section><div class="grow search"><input id=search placeholder="جستجوی IP، منبع، TLS یا Reality" type=search></div><select id=filter aria-label="وضعیت"><option value=all>فعال‌ها</option><option value=ok>موفق</option><option value=new>تست نشده</option><option value=blocked>حذف موقت</option></select><button class=main id=copy>کپی این گروه</button></section>
 <p id=hint>کانفیگ را در برنامهٔ خود امتحان کنید و نتیجه را ثبت کنید. بعد از دو گزارش ناموفق با فاصلهٔ حداقل ۳۰ ثانیه، کانفیگ برای ۴۸ ساعت از فهرست همان شبکه کنار می‌رود.</p>
 <div class=row><b class=grow id=count></b><button id=prev>قبلی</button><button id=next>بعدی</button></div><main></main>
@@ -62,8 +62,7 @@ function refresh(){
  $('net').textContent=names[net]||'پیش‌فرض';$('sources').textContent=fa(d.active)+' از ۲۰';$('last').textContent=new Date(d.last).toLocaleDateString('fa-IR')
  page=0;draw()
 }
-const sub=()=>new URL('sub'+$('group').value+'.txt',location.href).href
-for(let n=1;n<=Math.floor(snapshot.rows.length/8);n++)$('group').add(new Option('گروه '+fa(n),n===1?'':n))
+const sub=()=>new URL('sub.txt',location.href).href
 $('link').onclick=()=>copy(sub());$('show').onclick=()=>qr(sub())
 $('refresh').onclick=()=>location.reload()
 note('کانفیگ‌های عمومی · قبل از استفاده اتصال را بررسی کنید')

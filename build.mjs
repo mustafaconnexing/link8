@@ -62,12 +62,10 @@ for(let n=0;n<12;n++)for(const g of groups){
  hosts.add(x.h)
  rows.push({...x,v:0,at:0,uri:x.uri+'#'+encodeURIComponent([x.source,x.s,x.t,x.id].join(' '))})
 }
-if(rows.length<8||active<2)throw Error('Insufficient data; keeping previous deployment')
+if(rows.length<16||active<2)throw Error('Insufficient data; keeping previous deployment')
 fs.mkdirSync('dist',{recursive:true})
 const html=fs.readFileSync('dashboard.html','utf8').replace('__SNAPSHOT__',()=>JSON.stringify({rows,active,last:Date.now()}).replaceAll('<','\\u003c'))
 fs.writeFileSync('dist/index.html',html)
-for(let i=0;i+8<=rows.length;i+=8){
- const sub=Buffer.from(rows.slice(i,i+8).map(x=>x.uri).join('\n')).toString('base64')
- fs.writeFileSync('dist/sub'+(i?i/8+1:'')+'.txt',sub)
-}
+const sub=Buffer.from(rows.slice(0,16).map(x=>x.uri).join('\n')).toString('base64')
+fs.writeFileSync('dist/sub.txt',sub)
 console.log(active,'feeds',rows.length,'unique addresses')
