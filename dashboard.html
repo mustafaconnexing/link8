@@ -6,7 +6,7 @@
 <section id=summary><div><small>شبکهٔ انتخابی</small><b id=net>—</b></div><div><small>منابع دارای داده</small><b id=sources>—</b></div><div><small>گزارش موفق</small><b id=good>—</b></div><div><small>آخرین دریافت</small><b id=last>—</b></div></section>
 <section><select id=isp aria-label="اپراتور"><option value=auto>پیش‌فرض</option><option value=mci>همراه اول</option><option value=irancell>ایرانسل</option><option value=rightel>رایتل</option><option value=tci>مخابرات</option><option value=shatel>شاتل</option><option value=other>سایر شبکه‌ها</option></select><button id=refresh>تازه‌سازی</button><small class=grow>نتایج فقط در همین مرورگر ذخیره می‌شوند. نتایج روی لینک عمومی اثر ندارند.</small></section>
 <section><div class=grow><b>اشتراک عمومی</b><small>۱۶ کانفیگ در یک لینک · به‌روزرسانی ساعتی</small></div><button id=link class=main>کپی لینک اشتراک</button><button id=show>QR اشتراک</button></section><div id=msg role=status>در حال دریافت فهرست…</div><textarea hidden id=area readonly dir=ltr></textarea>
-<section><div class="grow search"><input id=search placeholder="جستجوی IP، منبع، TLS یا Reality" type=search></div><select id=filter aria-label="وضعیت"><option value=all>فعال‌ها</option><option value=ok>موفق</option><option value=new>تست نشده</option><option value=blocked>حذف موقت</option></select><button class=main id=copy>کپی این گروه</button></section>
+<section><div class="grow search"><input id=search placeholder="جستجوی پروتکل، کشور، پورت یا IP" type=search></div><select id=filter aria-label="وضعیت"><option value=all>فعال‌ها</option><option value=ok>موفق</option><option value=new>تست نشده</option><option value=blocked>حذف موقت</option></select><button class=main id=copy>کپی این گروه</button></section>
 <p id=hint>کانفیگ را در برنامهٔ خود امتحان کنید و نتیجه را ثبت کنید. بعد از دو گزارش ناموفق با فاصلهٔ حداقل ۳۰ ثانیه، کانفیگ برای ۴۸ ساعت از فهرست همان شبکه کنار می‌رود.</p>
 <div class=row><b class=grow id=count></b><button id=prev>قبلی</button><button id=next>بعدی</button></div><main></main>
 <footer>این صفحه فقط گزارش شما را ثبت می‌کند. تست واقعی اتصال را در برنامهٔ سازگار با VLESS انجام دهید. از سرورهای عمومی برای اطلاعات حساس استفاده نکنید. </footer>
@@ -35,7 +35,7 @@ function draw(){
  if(!d)return
  $('good').textContent=fa(d.rows.filter(x=>x.v>0).length)
  const term=$('search').value.toLowerCase().trim(),f=$('filter').value
- const a=d.rows.filter(x=>(f==='all'?x.v>-2:f==='ok'?x.v>0:f==='blocked'?x.v<=-2:x.v===0)&&[x.h,x.feed,x.source,x.t,x.s,x.id].join(' ').toLowerCase().includes(term))
+ const a=d.rows.filter(x=>(f==='all'?x.v>-2:f==='ok'?x.v>0:f==='blocked'?x.v<=-2:x.v===0)&&[x.h,x.kind,x.port,x.country,x.asn,x.source,x.t,x.s,x.id].join(' ').toLowerCase().includes(term))
  page=Math.max(0,Math.min(page,Math.ceil(a.length/8)-1));batch=a.slice(page*8,page*8+8)
  $('count').textContent=a.length?'گروه '+fa(page+1)+' از '+fa(Math.ceil(a.length/8))+' · '+fa(a.length)+' گزینه':'نتیجه‌ای نیست'
  $('prev').disabled=!page;$('next').disabled=(page+1)*8>=a.length;$('copy').disabled=!batch.length
@@ -43,7 +43,7 @@ function draw(){
  for(const x of batch){
  const el=document.createElement('article')
  el.innerHTML='<div class=grow><b></b><small dir=ltr></small></div><small></small>'
- el.querySelector('b').textContent=x.h;el.querySelector('small').textContent=[x.source,x.s,x.t].join(' · ')
+ el.querySelector('b').textContent=x.h;el.querySelector('small').textContent=[x.kind,x.t,x.country,x.port,x.source].filter(Boolean).join(' · ')
  const s=el.lastElementChild;s.textContent=x.v>0?'موفق':x.v<=-2?'حذف موقت':x.v<0?'ناموفق':'تست نشده'
  if(x.at)s.textContent+=' · '+new Date(x.at).toLocaleDateString('fa-IR')
  function btn(name,cls,act){const b=document.createElement('button');b.textContent=name;b.className=cls;b.onclick=act;el.append(b)}
@@ -59,13 +59,13 @@ function refresh(){
  d=JSON.parse(JSON.stringify(snapshot))
  for(let x of d.rows){const a=(memory[net]||{})[x.id];if(a&&Date.now()-a.at<(a.v<0?2:7)*86400000)Object.assign(x,a)}
  d.rows.sort((a,b)=>b.v-a.v)
- $('net').textContent=names[net]||'پیش‌فرض';$('sources').textContent=fa(d.active)+' از ۲۰';$('last').textContent=new Date(d.last).toLocaleDateString('fa-IR')
+ $('net').textContent=names[net]||'پیش‌فرض';$('sources').textContent=fa(d.active)+' از ۱۵';$('last').textContent=new Date(d.last).toLocaleDateString('fa-IR')
  page=0;draw()
 }
 const sub=()=>new URL('sub.txt',location.href).href
 $('link').onclick=()=>copy(sub());$('show').onclick=()=>qr(sub())
 $('refresh').onclick=()=>location.reload()
-note('کانفیگ‌های عمومی · قبل از استفاده اتصال را بررسی کنید')
+note('کانفیگ‌های عمومی · پشتیبانی از XHTTP و Reality به نسخهٔ برنامه بستگی دارد.')
 $('close').onclick=()=>$('modal').hidden=true
 document.onkeydown=e=>{if(e.key==='Escape')$('modal').hidden=true}
 $('copy').onclick=()=>copy(batch.map(x=>x.uri).join('\n'));$('isp').onchange=refresh
